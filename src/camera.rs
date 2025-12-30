@@ -1,29 +1,23 @@
 use bevy::prelude::*;
 use bevy_panorbit_camera::{PanOrbitCamera, PanOrbitCameraPlugin, TouchControls};
-use std::f32::consts::{TAU};
-
+use std::f32::consts::TAU;
 
 const DEFAULT_YAW: f32 = std::f32::consts::TAU / 8.0;
 const DEFAULT_PITCH: f32 = std::f32::consts::TAU / 8.0;
 const DEFAULT_RADIUS: f32 = 25.0;
 
-
 pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
-        app
-        .add_plugins(PanOrbitCameraPlugin)
-        .add_systems(Startup, setup)
-        .add_systems(Update, (reset_position,toggle_camera_controls_system));
-
+        app.add_plugins(PanOrbitCameraPlugin)
+            .add_systems(Startup, setup)
+            .add_systems(Update, reset_position);
     }
 }
 
-fn setup(
-    mut commands: Commands,
-) {
-commands.spawn((
+fn setup(mut commands: Commands) {
+    commands.spawn((
         // Note we're setting the initial position below with yaw, pitch, and radius, hence
         // we don't set transform on the camera.
         PanOrbitCamera {
@@ -64,16 +58,16 @@ commands.spawn((
         },
     ));
 }
-fn toggle_camera_controls_system(
-    key_input: Res<ButtonInput<KeyCode>>,
-    mut pan_orbit_query: Query<&mut PanOrbitCamera>,
-) {
-    if key_input.just_pressed(KeyCode::KeyT) {
-        for mut pan_orbit in pan_orbit_query.iter_mut() {
-            pan_orbit.enabled = !pan_orbit.enabled;
-        }
-    }
-}
+// fn toggle_camera_controls_system(
+//     key_input: Res<ButtonInput<KeyCode>>,
+//     mut pan_orbit_query: Query<&mut PanOrbitCamera>,
+// ) {
+//     if key_input.just_pressed(KeyCode::KeyT) {
+//         for mut pan_orbit in pan_orbit_query.iter_mut() {
+//             pan_orbit.enabled = !pan_orbit.enabled;
+//         }
+//     }
+// }
 
 fn reset_position(
     key_input: Res<ButtonInput<KeyCode>>,
@@ -81,7 +75,6 @@ fn reset_position(
 ) {
     if key_input.just_pressed(KeyCode::KeyR) {
         for mut cam in &mut pan_orbit_query {
-            
             cam.target_yaw = DEFAULT_YAW;
             cam.target_pitch = DEFAULT_PITCH;
             cam.target_radius = DEFAULT_RADIUS;

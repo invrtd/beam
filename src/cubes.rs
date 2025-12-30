@@ -2,17 +2,16 @@ use bevy::prelude::*;
 
 use std::collections::HashMap;
 
-#[derive(Debug, Resource,Default)]
+#[derive(Debug, Resource, Default)]
 pub struct StressPoints {
     pub points: Vec<Vec4>,
     pub min_stress: f32,
     pub max_stress: f32,
 }
 
-
 impl StressPoints {
     pub fn spawn_cubes(
-        & self,
+        &self,
         commands: &mut Commands,
         meshes: &mut Assets<Mesh>,
         materials: &mut Assets<StandardMaterial>,
@@ -38,14 +37,17 @@ impl StressPoints {
                 let s = p.w.clamp(0.0, 1.0);
                 let bucket = (s * (BUCKETS as f32 - 1.0)).round() as u32;
 
-                let mat = mat_cache.entry(bucket).or_insert_with(|| {
-                    let c = jet_colormap(bucket as f32 / (BUCKETS as f32 - 1.0));
-                    materials.add(StandardMaterial {
-                        base_color: c,
-                        cull_mode: None,
-                        ..Default::default()
+                let mat = mat_cache
+                    .entry(bucket)
+                    .or_insert_with(|| {
+                        let c = jet_colormap(bucket as f32 / (BUCKETS as f32 - 1.0));
+                        materials.add(StandardMaterial {
+                            base_color: c,
+                            cull_mode: None,
+                            ..Default::default()
+                        })
                     })
-                }).clone();
+                    .clone();
 
                 bundles.push((
                     Name::new("Cube"),
@@ -59,8 +61,6 @@ impl StressPoints {
         commands.spawn_batch(bundles);
     }
 }
-
-
 
 fn jet_colormap(value: f32) -> Color {
     let v = value;
